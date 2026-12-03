@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Версия области — лабораторная 3</ui:define>
+    <ui:define name="pageTitle">Версия области</ui:define>
+
+    <ui:define name="content">
+        <h:panelGroup layout="block" styleClass="card" rendered="#{not areaVersionBean.found}">
+            <h2>Версия не найдена</h2>
+            <p class="error">Проверьте параметр versionId.</p>
+            <h:link outcome="/app/index.xhtml" value="Вернуться к проверке"/>
+        </h:panelGroup>
+
+        <h:panelGroup layout="block" styleClass="card" rendered="#{areaVersionBean.found}">
+            <h2>Версия #{areaVersionBean.version.versionNo}</h2>
+            <p>
+                Смещение:
+                (<b>#{areaVersionBean.version.offsetX}</b>;
+                <b>#{areaVersionBean.version.offsetY}</b>),
+                поворот: <b>#{areaVersionBean.version.rotationDeg}°</b>.
+            </p>
+            <p class="hint">
+                Опубликована:
+                <h:outputText value="#{areaVersionBean.version.publishedAtDate}">
+                    <f:convertDateTime type="both" dateStyle="short"
+                                       timeStyle="medium" timeZone="Europe/Moscow"/>
+                </h:outputText>,
+                автор: <h:outputText value="#{areaVersionBean.version.publishedBy}"/>.
+                Версия неизменяема; результаты проверок ссылаются на неё.
+            </p>
+
+            <div id="versionChart"
+                 data-ox="#{areaVersionBean.version.offsetX}"
+                 data-oy="#{areaVersionBean.version.offsetY}"
+                 data-rot="#{areaVersionBean.version.rotationDeg}">
+            </div>
+            <canvas id="versionCanvas" width="440" height="440" role="img"
+                    aria-label="Область опубликованной версии"></canvas>
+
+            <p><h:link outcome="/app/index.xhtml" value="Вернуться к проверке"/></p>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>
+</html>

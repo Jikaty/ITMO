@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Администрирование области — лабораторная 3</ui:define>
+    <ui:define name="pageTitle">Администрирование области</ui:define>
+
+    <ui:define name="content">
+        <section class="card">
+            <h2>Черновик области</h2>
+            <p class="hint">
+                Исходная фигура варианта 12691: прямоугольник, четверть круга и треугольник.
+                Здесь задаются смещение и поворот. Публикация создаёт неизменяемую версию.
+            </p>
+
+            <h:form id="adminForm">
+                <h:messages styleClass="messages" errorClass="error"/>
+
+                <h:panelGroup layout="block" styleClass="error" rendered="#{not empty adminAreaBean.error}">
+                    <h:outputText value="#{adminAreaBean.error}"/>
+                </h:panelGroup>
+                <h:panelGroup layout="block" styleClass="ok" rendered="#{not empty adminAreaBean.message}">
+                    <h:outputText value="#{adminAreaBean.message}"/>
+                </h:panelGroup>
+
+                <div class="admin-fields">
+                    <label>Смещение X
+                        <h:inputText value="#{adminAreaBean.offsetX}"
+                                     styleClass="text-input"
+                                     pt:data-role="offset-x"
+                                     onchange="lab3.redrawAdmin()"
+                                     onkeyup="lab3.redrawAdmin()">
+                            <f:converter converterId="jakarta.faces.Double"/>
+                        </h:inputText>
+                    </label>
+                    <label>Смещение Y
+                        <h:inputText value="#{adminAreaBean.offsetY}"
+                                     styleClass="text-input"
+                                     pt:data-role="offset-y"
+                                     onchange="lab3.redrawAdmin()"
+                                     onkeyup="lab3.redrawAdmin()">
+                            <f:converter converterId="jakarta.faces.Double"/>
+                        </h:inputText>
+                    </label>
+                    <label>Поворот, градусы
+                        <h:inputText value="#{adminAreaBean.rotationDeg}"
+                                     styleClass="text-input"
+                                     pt:data-role="rotation"
+                                     onchange="lab3.redrawAdmin()"
+                                     onkeyup="lab3.redrawAdmin()">
+                            <f:converter converterId="jakarta.faces.Double"/>
+                        </h:inputText>
+                    </label>
+                </div>
+
+                <p class="hint">
+                    Версия черновика (JPA @Version): <b>#{adminAreaBean.draftVersion}</b>.
+                    Если черновик изменён в другой вкладке, сохранение будет отклонено.
+                </p>
+
+                <h:commandButton value="Сохранить черновик"
+                                 action="#{adminAreaBean.save}"
+                                 styleClass="primary">
+                    <f:ajax execute="@form" render="@form :adminChart"
+                            onevent="lab3.afterAdminAjax"/>
+                </h:commandButton>
+                <h:commandButton value="Опубликовать версию"
+                                 action="#{adminAreaBean.publish}"
+                                 styleClass="secondary">
+                    <f:ajax execute="@form" render="@form :adminChart"
+                            onevent="lab3.afterAdminAjax"/>
+                </h:commandButton>
+                <h:commandButton value="Перезагрузить"
+                                 action="#{adminAreaBean.reload}"
+                                 immediate="true"
+                                 styleClass="secondary">
+                    <f:ajax execute="@this" render="@form :adminChart"
+                            onevent="lab3.afterAdminAjax"/>
+                </h:commandButton>
+            </h:form>
+        </section>
+
+        <section class="card">
+            <h2>Предпросмотр (R = 2)</h2>
+            <h:panelGroup id="adminChart" layout="block"
+                          pt:data-ox="#{adminAreaBean.offsetX}"
+                          pt:data-oy="#{adminAreaBean.offsetY}"
+                          pt:data-rot="#{adminAreaBean.rotationDeg}"/>
+            <canvas id="adminCanvas" width="440" height="440" role="img"
+                    aria-label="Предпросмотр области"></canvas>
+        </section>
+
+        <section class="card">
+            <h2>Опубликованные версии</h2>
+            <h:dataTable value="#{adminAreaBean.versions}" var="v"
+                         styleClass="history-table">
+                <h:column>
+                    <f:facet name="header">Версия</f:facet>
+                    #{v.versionNo}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Смещение X</f:facet>
+                    #{v.offsetX}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Смещение Y</f:facet>
+                    #{v.offsetY}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Поворот</f:facet>
+                    #{v.rotationDeg}°
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Опубликована</f:facet>
+                    <h:outputText value="#{v.publishedAtDate}">
+                        <f:convertDateTime type="both" dateStyle="short"
+                                           timeStyle="medium" timeZone="Europe/Moscow"/>
+                    </h:outputText>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Автор</f:facet>
+                    <h:outputText value="#{v.publishedBy}"/>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">Просмотр</f:facet>
+                    <h:link outcome="/app/version.xhtml" value="Открыть">
+                        <f:param name="versionId" value="#{v.id}"/>
+                    </h:link>
+                </h:column>
+            </h:dataTable>
+        </section>
+    </ui:define>
+</ui:composition>
+</html>

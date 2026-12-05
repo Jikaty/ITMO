@@ -1,0 +1,401 @@
+:root {
+    --ink: #000;
+    --muted: #5b6470;
+    --line: #232222;
+    --accent: #4343a5;
+    --ok: #1a7f37;
+    --bad: #b3261e;
+    --panel: #ffffff;
+    --bg: #fff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.45;
+}
+
+h1, h2, h3 {
+    margin: 0 0 12px;
+}
+
+h1 {
+    font-size: 24px;
+}
+
+h2 {
+    font-size: 18px;
+}
+
+p {
+    margin: 8px 0;
+}
+
+code {
+    background: #eef1f6;
+    padding: 1px 5px;
+    font-size: 13px;
+}
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+    color: #fff;
+    background: var(--accent);
+}
+
+.identity p {
+    margin: 3px 0;
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 14px;
+}
+
+.nav a {
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    padding-bottom: 1px;
+}
+
+.nav a:hover {
+    border-bottom-color: #fff;
+}
+
+.who {
+    opacity: 0.85;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.link-button {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    padding: 5px 12px;
+}
+
+main {
+    max-width: 1000px;
+    margin: 10px;
+    padding: 10px;
+}
+
+.layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.layout > .card {
+    flex: 1;
+    min-width: 0;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.chart-card {
+    flex: 0 1 500px;
+}
+
+.chart-data {
+    display: none;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    border: 1px solid #fff;
+    background: #fff;
+    cursor: crosshair;
+}
+
+fieldset {
+    border: 1px solid var(--line);
+    margin: 0 0 14px;
+    padding: 12px 14px;
+}
+
+legend {
+    padding: 0 6px;
+    font-weight: bold;
+}
+
+.radio-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.radio-buttons label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 46px;
+}
+
+input, select, button {
+    font: inherit;
+}
+
+.text-input,
+.filters select,
+.filters input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.field {
+    margin: 14px 0;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.field-error {
+    display: block;
+    margin-top: 5px;
+}
+
+button,
+.button,
+input[type="submit"] {
+    display: inline-block;
+    padding: 10px 16px;
+    margin: 10px 6px 10px 0;
+    border: 1px solid #000;
+    background: #eee;
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+button:hover,
+.button:hover,
+input[type="submit"]:hover {
+    opacity: 0.88;
+}
+
+.primary,
+button.primary,
+input[type="submit"].primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.secondary {
+    background: #fff;
+}
+
+button:disabled,
+input[type="submit"]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.messages {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.messages li {
+    padding: 8px 10px;
+    background: #eef6ff;
+    margin-bottom: 6px;
+}
+
+.error {
+    color: var(--bad);
+    font-weight: bold;
+}
+
+.messages .error,
+.messages li.error {
+    background: #fdecea;
+}
+
+.ok,
+.hit {
+    color: var(--ok);
+    font-weight: bold;
+}
+
+.miss {
+    color: var(--bad);
+    font-weight: bold;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+
+.filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.filters .button,
+.filters button,
+.filters input[type="submit"] {
+    margin: 0;
+    align-self: end;
+    text-align: center;
+}
+
+.card:has(.history-table) {
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.history-table th,
+.history-table td {
+    border: 1px solid #bbb;
+    padding: 8px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.history-table th {
+    background: #e9eff5;
+}
+
+.history-table th a {
+    color: var(--ink);
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.pager span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.admin-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.admin-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: bold;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 20px 30px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.ws-status.ok {
+    color: var(--ok);
+}
+
+.ws-status.error {
+    color: var(--bad);
+}
+
+.login-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+.login-card {
+    width: min(430px, 92vw);
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 28px;
+}
+
+.login-card label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: bold;
+}
+
+.login-card input[type="submit"],
+.login-card button {
+    width: 100%;
+    margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .layout > .card {
+        width: 100%;
+    }
+
+    .app-header {
+        flex-direction: column;
+    }
+}

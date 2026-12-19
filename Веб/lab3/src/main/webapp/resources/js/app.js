@@ -214,7 +214,7 @@
         const r = selectedR();
         if (r === null) {
             if (message) {
-                message.textContent = 'Выберите корректный R.';
+                message.textContent = 'Выберите корректный R';
             }
             return false;
         }

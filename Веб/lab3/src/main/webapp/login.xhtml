@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:h="jakarta.faces.html">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Вход — лабораторная 3</title>
+    <h:outputStylesheet library="css" name="style.css"/>
+</h:head>
+<h:body styleClass="login-body">
+<main class="login-card">
+    <h1>Вход</h1>
+    <p class="hint">Лабораторная 3 Киселев Тимофей Васильевич | Р3212 | s504648 | вариант 12691</p>
+
+    <h:form id="loginForm">
+        <h:messages globalOnly="true" styleClass="messages" errorClass="error"/>
+
+        <label for="loginForm:username">Логин</label>
+        <h:inputText id="username" value="#{loginBean.username}"
+                     required="true" requiredMessage="Введите логин"
+                     autocomplete="username" styleClass="text-input"/>
+
+        <label for="loginForm:password">Пароль</label>
+        <h:inputSecret id="password" value="#{loginBean.password}"
+                       required="true" requiredMessage="Введите пароль"
+                       redisplay="false" autocomplete="current-password"
+                       styleClass="text-input"/>
+
+        <h:commandButton id="loginButton" value="Войти"
+                         action="#{loginBean.login}" styleClass="primary"/>
+    </h:form>
+
+    <p class="hint">Тестовая учётная запись: <b>student / student123</b>.</p>
+</main>
+</h:body>
+</html>

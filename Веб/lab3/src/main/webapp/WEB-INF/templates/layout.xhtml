@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:pt="jakarta.faces.passthrough"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title><ui:insert name="title">Лабораторная 3</ui:insert></title>
+    <h:outputStylesheet library="css" name="style.css"/>
+    <h:outputScript library="js" name="app.js" target="head"/>
+    <meta name="csrf-token" content="#{currentUser.csrfToken}"/>
+</h:head>
+<h:body pt:data-context-path="#{request.contextPath}">
+<header class="app-header">
+    <div class="identity">
+        <h1><ui:insert name="pageTitle">Проверка точки</ui:insert></h1>
+        <p>Киселев Тимофей Васильевич | Р3212 | s504648</p>
+        <p>Вариант 12691</p>
+    </div>
+    <nav class="nav">
+        <h:link outcome="/app/index.xhtml" value="Проверка"/>
+        <h:link outcome="/app/admin.xhtml" value="Администрирование"
+                rendered="#{currentUser.admin}"/>
+        <span class="who"><h:outputText value="#{currentUser.username}"/></span>
+        <h:form styleClass="logout-form">
+            <h:commandButton value="Выйти" action="#{loginBean.logout}"
+                             immediate="true" styleClass="link-button"/>
+        </h:form>
+    </nav>
+</header>
+<main>
+    <ui:insert name="content"/>
+</main>
+<footer class="footer">
+    <span>Jakarta Faces + Servlet + JPA + WebSocket</span>
+    <span id="wsStatus" class="ws-status">WebSocket: подключение…</span>
+</footer>
+</h:body>
+</html>

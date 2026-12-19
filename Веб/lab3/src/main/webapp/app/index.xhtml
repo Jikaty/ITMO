@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:pt="jakarta.faces.passthrough"
+      xmlns:my="jakarta.faces.composite/components">
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Проверка точки — лабораторная 3</ui:define>
+    <ui:define name="pageTitle">Проверка точки</ui:define>
+
+    <ui:define name="content">
+        <div class="layout">
+            <section class="card chart-card">
+                <h2>Область варианта</h2>
+                <h:panelGroup id="chartData" layout="block" styleClass="chart-data"
+                              pt:data-ox="#{pointBean.area.offsetX}"
+                              pt:data-oy="#{pointBean.area.offsetY}"
+                              pt:data-rot="#{pointBean.area.rotationDeg}"
+                              pt:data-version="#{pointBean.area.versionNo}">
+                    <script type="application/json" id="history-data"><h:outputText
+                            value="#{historyBean.pointsJson}" escape="false"/></script>
+                </h:panelGroup>
+                <canvas id="canvas" width="440" height="440" role="img" aria-label="График области и проверенных точек"></canvas>
+                <p class="hint">
+                    Клик по графику подставляет ближайшие допустимые X и Y
+                    и запускает проверку через Faces AJAX.
+                </p>
+                <p id="chartMessage" class="error" role="alert"></p>
+            </section>
+
+            <section class="card">
+                <h2>Проверка точки</h2>
+                <h:form id="pointForm">
+                    <h:messages id="pointMessages" styleClass="messages" errorClass="error"/>
+
+                    <fieldset>
+                        <legend>X</legend>
+                        <div class="radio-buttons">
+                            <label><input type="radio" name="x" value="-4"
+                                          onchange="lab3.syncForm()"/>-4</label>
+                            <label><input type="radio" name="x" value="-3"
+                                          onchange="lab3.syncForm()"/>-3</label>
+                            <label><input type="radio" name="x" value="-2"
+                                          onchange="lab3.syncForm()"/>-2</label>
+                            <label><input type="radio" name="x" value="-1"
+                                          onchange="lab3.syncForm()"/>-1</label>
+                            <label><input type="radio" name="x" value="0" checked="checked"
+                                          onchange="lab3.syncForm()"/>0</label>
+                            <label><input type="radio" name="x" value="1"
+                                          onchange="lab3.syncForm()"/>1</label>
+                            <label><input type="radio" name="x" value="2"
+                                          onchange="lab3.syncForm()"/>2</label>
+                            <label><input type="radio" name="x" value="3"
+                                          onchange="lab3.syncForm()"/>3</label>
+                            <label><input type="radio" name="x" value="4"
+                                          onchange="lab3.syncForm()"/>4</label>
+                        </div>
+                    </fieldset>
+
+                    <my:yInput id="yField" value="#{pointBean.y}"
+                               label="Y (-3 &lt; Y &lt; 5)"/>
+
+                    <fieldset>
+                        <legend>R</legend>
+                        <div class="radio-buttons">
+                            <label><input type="radio" name="r" value="1" checked="checked"
+                                          onchange="lab3.syncForm(); lab3.redraw()"/>1</label>
+                            <label><input type="radio" name="r" value="1.5"
+                                          onchange="lab3.syncForm(); lab3.redraw()"/>1.5</label>
+                            <label><input type="radio" name="r" value="2"
+                                          onchange="lab3.syncForm(); lab3.redraw()"/>2</label>
+                            <label><input type="radio" name="r" value="2.5"
+                                          onchange="lab3.syncForm(); lab3.redraw()"/>2.5</label>
+                            <label><input type="radio" name="r" value="3"
+                                          onchange="lab3.syncForm(); lab3.redraw()"/>3</label>
+                        </div>
+                    </fieldset>
+
+                    <h:inputHidden id="xHidden" value="#{pointBean.x}"/>
+                    <h:inputHidden id="rHidden" value="#{pointBean.r}">
+                        <f:converter converterId="jakarta.faces.Double"/>
+                    </h:inputHidden>
+
+                    <h:commandButton value="Проверить" action="#{pointBean.check}"
+                                     styleClass="primary"
+                                     onclick="return lab3.validatePointForm()">
+                        <f:ajax execute="@form"
+                                render="pointMessages :resultPanel :chartData"
+                                onevent="lab3.afterPointAjax" onerror="lab3.pointAjaxError"/>
+                    </h:commandButton>
+
+                    <h:commandScript name="checkPoint"
+                                     action="#{pointBean.checkFromCanvas}"
+                                     execute="@form"
+                                     render="pointMessages :resultPanel :chartData"
+                                     onevent="lab3.afterPointAjax" onerror="lab3.pointAjaxError"/>
+                </h:form>
+
+                <h:panelGroup id="resultPanel" layout="block">
+                    <h:panelGroup rendered="#{not empty pointBean.lastResult and not empty pointBean.message}" layout="block">
+                        <p class="#{pointBean.lastResult.hit ? 'hit' : 'miss'}">
+                            #{pointBean.message}
+                        </p>
+                        <p class="hint">
+                            x=#{pointBean.lastResult.x};
+                            y=#{pointBean.lastResult.y};
+                            r=#{pointBean.lastResult.r};
+                            версия области #{pointBean.lastResult.areaVersionNo};
+                            время #{pointBean.lastResult.durationMicros} мкс.
+                        </p>
+                    </h:panelGroup>
+                    <h:outputText value="#{pointBean.error}"
+                                  rendered="#{not empty pointBean.error}"
+                                  styleClass="error"/>
+                </h:panelGroup>
+            </section>
+        </div>
+
+        <section class="card">
+            <h2>Пакетная проверка</h2>
+            <p>
+                JSON-файл с массивом точек:
+                <code>{"points":[{"x":1,"y":2,"r":2},{"x":-2,"y":-1,"r":2}]}</code>.
+                Максимум 500 точек; пакет сохраняется одной транзакцией.
+            </p>
+            <input type="file" id="batchFile" accept="application/json,.json"/>
+            <button type="button" id="batchButton" class="primary">Проверить пакет</button>
+            <p id="batchStatus" class="hint" role="status"></p>
+        </section>
+
+        <section class="card">
+            <h:form id="historyForm">
+                <h2>История проверок</h2>
+                <h:messages styleClass="messages" errorClass="error"/>
+
+                <div class="filters">
+                    <label>Результат
+                        <h:selectOneMenu value="#{historyBean.hitFilter}">
+                            <f:selectItem itemValue="" itemLabel="Все"/>
+                            <f:selectItem itemValue="HIT" itemLabel="Попала"/>
+                            <f:selectItem itemValue="MISS" itemLabel="Не попала"/>
+                        </h:selectOneMenu>
+                    </label>
+
+                    <label>Версия области
+                        <h:selectOneMenu value="#{historyBean.versionId}">
+                            <f:selectItem itemValue="#{null}" itemLabel="Все версии"/>
+                            <f:selectItems value="#{historyBean.versions}" var="v"
+                                           itemValue="#{v.id}"
+                                           itemLabel="Версия #{v.versionNo}"/>
+                        </h:selectOneMenu>
+                    </label>
+
+                    <label>С
+                        <h:inputText type="datetime-local" value="#{historyBean.from}">
+                            <f:convertDateTime pattern="yyyy-MM-dd'T'HH:mm" timeZone="Europe/Moscow"/>
+                        </h:inputText>
+                    </label>
+
+                    <label>По
+                        <h:inputText type="datetime-local" value="#{historyBean.to}">
+                            <f:convertDateTime pattern="yyyy-MM-dd'T'HH:mm" timeZone="Europe/Moscow"/>
+                        </h:inputText>
+                    </label>
+
+                    <h:commandButton value="Применить" action="#{historyBean.applyFilters}"
+                                     styleClass="primary">
+                        <f:ajax execute="@form" render="@form :chartData"
+                                onevent="lab3.afterHistoryAjax"/>
+                    </h:commandButton>
+                    <h:commandButton value="Сбросить" action="#{historyBean.reset}"
+                                     styleClass="secondary">
+                        <f:ajax execute="@form" render="@form :chartData"
+                                onevent="lab3.afterHistoryAjax"/>
+                    </h:commandButton>
+                    <a class="button" href="#{historyBean.exportUrl}">Экспорт CSV</a>
+                </div>
+
+                <h:dataTable value="#{historyBean.rows}" var="row"
+                             styleClass="history-table"
+                             rendered="#{not empty historyBean.rows}">
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink value="X" action="#{historyBean.sortBy('x')}">
+                                <f:ajax execute="@this" render="@form :chartData"
+                                        onevent="lab3.afterHistoryAjax"/>
+                            </h:commandLink>
+                        </f:facet>
+                        #{row.x}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink value="Y" action="#{historyBean.sortBy('y')}">
+                                <f:ajax execute="@this" render="@form :chartData"
+                                        onevent="lab3.afterHistoryAjax"/>
+                            </h:commandLink>
+                        </f:facet>
+                        #{row.y}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink value="R" action="#{historyBean.sortBy('r')}">
+                                <f:ajax execute="@this" render="@form :chartData"
+                                        onevent="lab3.afterHistoryAjax"/>
+                            </h:commandLink>
+                        </f:facet>
+                        #{row.r}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink value="Результат"
+                                           action="#{historyBean.sortBy('hit')}">
+                                <f:ajax execute="@this" render="@form :chartData"
+                                        onevent="lab3.afterHistoryAjax"/>
+                            </h:commandLink>
+                        </f:facet>
+                        <span class="#{row.hit ? 'hit' : 'miss'}">
+                            #{row.hit ? 'попала' : 'не попала'}
+                        </span>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">
+                            <h:commandLink value="Время"
+                                           action="#{historyBean.sortBy('createdAt')}">
+                                <f:ajax execute="@this" render="@form :chartData"
+                                        onevent="lab3.afterHistoryAjax"/>
+                            </h:commandLink>
+                        </f:facet>
+                        <h:outputText value="#{row.createdAtDate}">
+                            <f:convertDateTime type="both" dateStyle="short"
+                                               timeStyle="medium" timeZone="Europe/Moscow"/>
+                        </h:outputText>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Область</f:facet>
+                        <h:link outcome="/app/version.xhtml"
+                                value="v#{row.versionNo}">
+                            <f:param name="versionId" value="#{row.versionId}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Время, мкс</f:facet>
+                        #{row.durationMicros}
+                    </h:column>
+                </h:dataTable>
+
+                <h:panelGroup layout="block" styleClass="hint" rendered="#{empty historyBean.rows}">
+                    Записей нет.
+                </h:panelGroup>
+
+                <div class="pager">
+                    <h:commandButton value="«" action="#{historyBean.first}"
+                                     disabled="#{not historyBean.hasPreviousPage()}">
+                        <f:ajax execute="@this" render="@form :chartData"
+                                onevent="lab3.afterHistoryAjax"/>
+                    </h:commandButton>
+                    <h:commandButton value="‹" action="#{historyBean.previous}"
+                                     disabled="#{not historyBean.hasPreviousPage()}">
+                        <f:ajax execute="@this" render="@form :chartData"
+                                onevent="lab3.afterHistoryAjax"/>
+                    </h:commandButton>
+                    <span>Страница #{historyBean.page + 1} из #{historyBean.totalPages}
+                        (всего #{historyBean.total})</span>
+                    <h:commandButton value="›" action="#{historyBean.next}"
+                                     disabled="#{not historyBean.hasNextPage()}">
+                        <f:ajax execute="@this" render="@form :chartData"
+                                onevent="lab3.afterHistoryAjax"/>
+                    </h:commandButton>
+                    <h:commandButton value="»" action="#{historyBean.last}"
+                                     disabled="#{not historyBean.hasNextPage()}">
+                        <f:ajax execute="@this" render="@form :chartData"
+                                onevent="lab3.afterHistoryAjax"/>
+                    </h:commandButton>
+                </div>
+
+                <h:commandScript name="refreshHistory"
+                                 action="#{historyBean.refresh}"
+                                 execute="@this"
+                                 render="@form :chartData"
+                                 onevent="lab3.afterHistoryAjax"/>
+            </h:form>
+        </section>
+    </ui:define>
+</ui:composition>
+</html>

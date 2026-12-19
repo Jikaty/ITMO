@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:pt="jakarta.faces.passthrough">
+
+    <cc:interface>
+        <cc:attribute name="value" type="java.lang.Double" required="true"/>
+        <cc:attribute name="label" default="Y"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div class="field">
+            <label for="#{cc.clientId}:yInput">#{cc.attrs.label}</label>
+            <h:inputText id="yInput"
+                         value="#{cc.attrs.value}"
+                         styleClass="text-input"
+                         pt:type="number"
+                         required="true"
+                         requiredMessage="Введите Y"
+                         pt:data-role="y-input"
+                         pt:step="any"
+                         pt:required="required"
+                         oninput="this.setCustomValidity('')">
+                <f:converter converterId="jakarta.faces.Double"/>
+            </h:inputText>
+            <h:message for="yInput" styleClass="error field-error"/>
+        </div>
+    </cc:implementation>
+</html>

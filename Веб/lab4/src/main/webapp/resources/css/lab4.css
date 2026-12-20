@@ -1,0 +1,38 @@
+
+#map {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    font: 18px Arial, sans-serif;
+    fill: var(--ink);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 14px;
+}
+
+.version-a { color: var(--accent); }
+.version-b { color: #b35a00; }
+.legend .version-a { border-bottom: 2px solid; }
+.legend .version-b { border-bottom: 2px dashed; }
+.legend .miss-to-hit, #map .miss-to-hit { color: var(--ok); }
+.legend .hit-to-miss, #map .hit-to-miss { color: var(--bad); }
+
+.scroll {
+    overflow: auto;
+    max-height: 360px;
+}
+
+.scroll th {
+    position: sticky;
+    top: 0;
+}
+
+tr[data-x], #map rect { cursor: pointer; }
+tr[data-x]:hover { background: #eef6ff; }
+tr[data-x].selected { background: #e2e2fa; }
+#confirm::backdrop { background: rgb(0 0 0 / 40%); }

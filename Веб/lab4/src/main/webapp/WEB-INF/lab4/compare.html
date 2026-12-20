@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Сравнение версий — лабораторная 4</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css(v=${assetVersion})}">
+    <link rel="stylesheet" th:href="@{/resources/css/lab4.css(v=${assetVersion})}">
+    <script defer th:src="@{/resources/js/lab4.js(v=${assetVersion})}"></script>
+</head>
+<body>
+<header th:replace="~{layout :: header('Сравнение версий')}"></header>
+<main>
+    <div class="layout">
+        <section class="card chart-card">
+            <h2>Области на графике</h2>
+            <div class="legend" th:if="${report != null}">
+                <strong th:each="version,status : ${ {report.versionA,report.versionB} }" th:class="${status.first ? 'version-a':'version-b'}"
+                        th:attr="data-x=${version.offsetX},data-y=${version.offsetY},data-angle=${version.rotationDeg}"
+                        th:text="|${status.first ? 'A':'B'} · №${version.versionNo}|"></strong>
+                <span class="miss-to-hit">● Новое попадание</span>
+                <span class="hit-to-miss">◆ Новый промах</span>
+            </div>
+            <svg id="map" th:attr="data-r=${report == null ? 1 : report.radius}" viewBox="0 0 640 640"
+                 role="img" aria-label="Координатная плоскость сравнения версий"></svg>
+            <p class="hint" th:if="${report == null}">После сравнения здесь появятся контуры и изменившиеся точки.</p>
+            <p class="hint" th:if="${report != null}" th:text="|Карта №${report.id} · R = ${report.radius} · ${report.formattedDate} МСК|"></p>
+        </section>
+        <section class="card">
+            <h2>Параметры сравнения</h2>
+            <form method="post" th:action="@{/lab4/compare}" th:object="${form}">
+                <input type="hidden" name="_csrf" th:value="${user.csrfToken}">
+                <p class="error" th:if="${#fields.hasErrors('*')}">Укажите две разные опубликованные версии и допустимый R.</p>
+                <div class="field">
+                    <label for="versionAId">Версия A</label>
+                    <select id="versionAId" class="text-input" th:field="*{versionAId}" required>
+                        <option value="">Выберите версию</option>
+                        <option th:each="version : ${publishedVersions}" th:value="${version.id}"
+                                th:text="|№${version.versionNo} · (${version.offsetX}, ${version.offsetY}) · ${version.rotationDeg}°|"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="versionBId">Версия B</label>
+                    <select id="versionBId" class="text-input" th:field="*{versionBId}" required>
+                        <option value="">Выберите версию</option>
+                        <option th:each="version : ${publishedVersions}" th:value="${version.id}"
+                                th:text="'№' + ${version.versionNo} + ' · (' + ${version.offsetX} + ', ' + ${version.offsetY} + ') · ' + ${version.rotationDeg} + '°'"></option>
+                    </select>
+                </div>
+                <fieldset>
+                    <legend>Радиус R</legend>
+                    <div class="radio-buttons">
+                        <label th:each="radius : ${allowedRadius}">
+                            <input type="radio" th:field="*{radius}" th:value="${radius}" required>
+                            <span th:text="${radius}"></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="hint">Сетка 9 × 21 · X от −4 до 4 · −3 &lt; Y &lt; 5</p>
+                <p class="hint" th:if="${publishedVersions.size() < 2}">Администратору нужно опубликовать вторую область в ЛР3.</p>
+                <button class="primary" th:disabled="${publishedVersions.size() < 2}">Сравнить</button>
+                <a class="button secondary" th:href="@{/lab4/}">Мои отчёты</a>
+            </form>
+            <div th:if="${report != null}">
+                <h2>Результаты сравнения</h2>
+                <p>Попадание в обе версии <b th:text="${report.hitInBothCount}"></b></p>
+                <p>Промах в обеих версиях <b th:text="${report.missInBothCount}"></b></p>
+                <p>Из промаха в попадание <b class="hit" th:text="${report.missToHitCount}"></b></p>
+                <p>Из попадания в промах <b class="miss" th:text="${report.hitToMissCount}"></b></p>
+            </div>
+        </section>
+    </div>
+    <section class="card" th:if="${report != null}">
+        <h2 th:text="'Изменившиеся точки · ' + ${report.changedPoints.size()} + ' из ' + ${report.totalPointCount}"></h2>
+        <p class="hint" th:if="${report.changedPoints.isEmpty()}">На этой сетке ответы совпадают.</p>
+        <div th:unless="${report.changedPoints.isEmpty()}">
+            <p class="hint">Выберите строку, чтобы выделить точку на графике. Y округлён до 5 знаков.</p>
+            <div class="scroll">
+                <table class="history-table">
+                    <thead><tr><th>X</th><th>Y</th><th>Версия A</th><th>Версия B</th></tr></thead>
+                    <tbody>
+                    <tr tabindex="0" th:each="point : ${report.changedPoints}" th:class="${point.hitB ? 'miss-to-hit':'hit-to-miss'}"
+                        th:attr="data-x=${point.x},data-y=${point.y}">
+                        <td th:text="${point.x}"></td><td th:text="${point.formattedY}"></td>
+                        <td th:class="${point.hitA ? 'hit':'miss'}" th:text="${point.hitA ? 'Попадание':'Промах'}"></td>
+                        <td th:class="${point.hitB ? 'hit':'miss'}" th:text="${point.hitB ? 'Попадание':'Промах'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header(title)" class="app-header">
+    <div class="identity">
+        <h1 th:text="${title}"></h1>
+        <p>Киселев Тимофей Васильевич | Р3212 | s504648</p>
+        <p>Вариант 12691</p>
+    </div>
+    <nav class="nav">
+        <a th:href="@{/lab4/}">ЛР4 · Отчёты</a>
+        <a th:href="@{/lab4/compare}">Сравнение версий</a>
+        <a th:href="@{/app/index.xhtml}">Проверка</a>
+        <a th:if="${user.role.name() == 'ADMIN'}" th:href="@{/app/admin.xhtml}">Администрирование</a>
+        <span class="who" th:text="${user.username}"></span>
+        <form class="logout-form" method="post" th:action="@{/lab4/logout}">
+            <input type="hidden" name="_csrf" th:value="${user.csrfToken}">
+            <input type="submit" class="link-button" value="Выйти">
+        </form>
+    </nav>
+</header>
+</body>
+</html>
+

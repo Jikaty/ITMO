@@ -21,22 +21,18 @@
         <p>Вариант 12691</p>
     </div>
     <nav class="nav">
+        <a href="#{request.contextPath}/lab4/">ЛР4 · Отчёты</a>
+        <a href="#{request.contextPath}/lab4/compare">Сравнение версий</a>
         <h:link outcome="/app/index.xhtml" value="Проверка"/>
-        <h:link outcome="/app/admin.xhtml" value="Администрирование"
-                rendered="#{currentUser.admin}"/>
+        <h:link outcome="/app/admin.xhtml" value="Администрирование" rendered="#{currentUser.admin}"/>
         <span class="who"><h:outputText value="#{currentUser.username}"/></span>
         <h:form styleClass="logout-form">
-            <h:commandButton value="Выйти" action="#{loginBean.logout}"
-                             immediate="true" styleClass="link-button"/>
+            <h:commandButton value="Выйти" action="#{loginBean.logout}" immediate="true" styleClass="link-button"/>
         </h:form>
     </nav>
 </header>
 <main>
     <ui:insert name="content"/>
 </main>
-<footer class="footer">
-    <span>Jakarta Faces + Servlet + JPA + WebSocket</span>
-    <span id="wsStatus" class="ws-status">WebSocket: подключение…</span>
-</footer>
 </h:body>
 </html>

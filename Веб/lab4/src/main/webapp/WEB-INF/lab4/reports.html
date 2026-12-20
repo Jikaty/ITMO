@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои отчёты — лабораторная 4</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css(v=${assetVersion})}">
+    <link rel="stylesheet" th:href="@{/resources/css/lab4.css(v=${assetVersion})}">
+    <script defer th:src="@{/resources/js/lab4.js(v=${assetVersion})}"></script>
+</head>
+<body>
+<header th:replace="~{layout :: header('Мои отчёты')}"></header>
+<main>
+    <section class="card">
+        <h2>Статистика сравнений</h2>
+        <p>Исследовано точек <b th:text="${totalPointCount}"></b></p>
+        <p>Из промаха в попадание <b class="hit" th:text="${missToHitCount}"></b></p>
+        <p>Из попадания в промах <b class="miss" th:text="${hitToMissCount}"></b></p>
+        <a class="button primary" th:href="@{/lab4/compare}">Новое сравнение</a>
+    </section>
+    <section class="card">
+        <h2>История сравнений</h2>
+        <p class="hint" th:if="${reports.isEmpty()}">Сохранённых сравнений пока нет.</p>
+        <div class="scroll" th:unless="${reports.isEmpty()}">
+            <table class="history-table">
+                <thead><tr><th>Версия A</th><th>Версия B</th><th>R</th><th>Запуск, МСК</th><th>Результат</th></tr></thead>
+                <tbody>
+                <tr th:each="report : ${reports}">
+                    <td th:text="${report.versionA.versionNo}"></td>
+                    <td th:text="${report.versionB.versionNo}"></td>
+                    <td th:text="${report.radius}"></td>
+                    <td th:text="${report.formattedDate}"></td>
+                    <td><a th:href="@{/lab4/reports/{id}(id=${report.id})}">Открыть карту</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <button id="clear" class="secondary" th:disabled="${reports.empty}">Очистить мои отчёты</button>
+        <p class="hint">Последняя очистка (МСК) — <span th:text="${lastClearDate}"></span></p>
+    </section>
+    <dialog id="confirm" class="login-card" aria-labelledby="question">
+        <h2 id="question">Удалить все ваши отчёты?</h2>
+        <p>Восстановить карты не получится. История ЛР3 сохранится.</p>
+        <form method="post" th:action="@{/lab4/clear}">
+            <input type="hidden" name="_csrf" th:value="${user.csrfToken}">
+            <button type="button" class="secondary" id="cancel" autofocus>Отмена</button>
+            <button class="primary">Удалить отчёты</button>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

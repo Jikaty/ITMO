@@ -73,7 +73,7 @@ public class CompareController {
 
     private String showComparePage(Model model) {
         model.addAttribute("publishedVersions", areaService.getPublishedVersions());
-        model.addAttribute("allowedRadii", List.of(1.0, 1.5, 2.0, 2.5, 3.0));
+        model.addAttribute("allowedRadius", List.of(1.0, 1.5, 2.0, 2.5, 3.0));
         return "compare";
     }
 

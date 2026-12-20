@@ -18,8 +18,8 @@
                 <strong th:each="version,status : ${ {report.versionA,report.versionB} }" th:class="${status.first ? 'version-a':'version-b'}"
                         th:attr="data-x=${version.offsetX},data-y=${version.offsetY},data-angle=${version.rotationDeg}"
                         th:text="|${status.first ? 'A':'B'} · №${version.versionNo}|"></strong>
-                <span class="miss-to-hit">● Новое попадание</span>
-                <span class="hit-to-miss">◆ Новый промах</span>
+                <span class="miss-to-hit"> Новое попадание</span>
+                <span class="hit-to-miss"> Новый промах</span>
             </div>
             <svg id="map" th:attr="data-r=${report == null ? 1 : report.radius}" viewBox="0 0 640 640"
                  role="img" aria-label="Координатная плоскость сравнения версий"></svg>

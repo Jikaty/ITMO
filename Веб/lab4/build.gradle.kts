@@ -32,11 +32,8 @@ tasks.processResources {
     filesMatching("db/migration/tables.sql") {
         name = "V1__init.sql"
     }
-    filesMatching("db/migration/admin.sql") {
-        name = "V2__disable_default_admin_password.sql"
-    }
     filesMatching("db/migration/reports.sql") {
-        name = "V3__reports.sql"
+        name = "V2__reports.sql"
     }
 }
 
